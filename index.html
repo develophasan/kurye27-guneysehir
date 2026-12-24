@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kurye 27</title>
+<meta name="claude:search" content="Kurye 27, Güneyşehir'in gerçek yol, blok ve arazi verisi üzerine kurulu üç boyutlu bir açık dünya aksiyon oyunu. Oyuncu bir moto kurye olarak motosiklet sürer, bakır siniyi bumerang gibi fırlatır, karanlıktaki etaplara elektriği geri getirir ve bir kepçeyle dövüşür. Gece, bakır ve petrol yeşili tonlarında.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Saira+Stencil+One&display=swap">
+<style>
+:root{color-scheme:dark;--ink:#f3ead7;--cu:#e58a45;--dk:#0d1c1a;--te:#63c4b4}
+*{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--dk);color:var(--ink);font:500 18px/1.4 "Barlow Condensed",Arial,sans-serif;touch-action:none}
+canvas#c,canvas#hud{position:fixed;inset:0;width:100%;height:100%;display:block}
+[hidden]{display:none!important}
+button{font:700 21px/1 "Barlow Condensed",Arial,sans-serif;color:var(--ink);background:rgba(13,28,26,.72);border:1px solid rgba(243,234,215,.3);padding:15px 22px;min-height:48px;cursor:pointer;text-align:left}
+button:hover{background:rgba(229,138,69,.28)}button:focus-visible{outline:3px solid var(--te);outline-offset:2px}
+button.go{background:var(--cu);color:#1c0f06;border-color:var(--cu);font-size:26px;padding:18px 26px}button.go:hover{background:#f7a868}
+.scr{position:fixed;inset:0;display:none;z-index:5}
+#load{display:grid;place-content:center;text-align:center;background:var(--dk);gap:10px;z-index:9}
+#load h1{font:400 44px/1 "Saira Stencil One","Barlow Condensed",sans-serif;color:var(--cu)}
+body:not([data-s]) #load{display:grid}body[data-s] #load{display:none}
+#menu{background:linear-gradient(90deg,rgba(9,20,19,.93),rgba(9,20,19,.62) 42%,transparent 72%);padding:clamp(16px,min(5vw,5vh),72px) clamp(20px,5vw,72px);align-content:safe center;overflow:auto}
+body[data-s=menu] #menu{display:grid}
+#menu>div{max-width:470px}
+h1{font:400 clamp(56px,min(11vw,13vh),128px)/.86 "Saira Stencil One","Barlow Condensed",sans-serif;letter-spacing:-.01em}
+#menu h1 i{font-style:normal;color:var(--cu);display:block}
+#menu .t{font-size:24px;font-weight:600;margin:16px 0 8px}#menu .d{color:#cfc7b5;font-size:19px;margin-bottom:22px}
+.b{display:flex;flex-wrap:wrap;gap:10px}.b .go{flex:1 1 100%}
+.k{display:grid;grid-template-columns:auto 1fr;gap:2px 16px;margin-top:22px;font-size:17px;color:#cfc7b5}.k b{color:var(--ink)}
+.src{margin-top:18px;font-size:14px;color:#9fa89f;line-height:1.35}
+#menu,#pause,#end{touch-action:pan-y}
+#pause,#end{background:rgba(9,20,19,.86);justify-content:center;align-content:safe center;gap:12px;padding:20px;overflow:auto}
+body[data-s=pause] #pause{display:grid}#pause h2,#end h2{font:400 48px/1 "Saira Stencil One","Barlow Condensed",sans-serif;color:var(--cu);margin-bottom:8px}
+#pause label{display:grid;gap:6px}input[type=range]{accent-color:var(--cu);width:100%;height:28px}
+body[data-s=end] #end{display:grid}#end{grid-template-columns:minmax(0,440px) minmax(0,400px);gap:44px;align-items:center}
+#mos{width:100%;aspect-ratio:1;box-shadow:0 0 0 10px #2a201a,0 20px 60px #000}
+#st{list-style:none;padding:0;margin:14px 0 20px;font-size:21px}#st li{display:flex;justify-content:space-between;border-bottom:1px solid rgba(243,234,215,.18);padding:6px 0}#st b{color:var(--cu)}
+#ui{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}body[data-s=play] #ui{display:block}
+#obj{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:27px;font-weight:700;text-shadow:0 2px 8px #000,0 0 2px #000;text-align:center;width:min(90vw,700px)}
+#obj.pop{animation:pop .5s}@keyframes pop{0%{opacity:0;margin-top:-14px}}
+#mini{position:absolute;right:26px;bottom:26px;width:190px;height:190px;border-radius:50%;border:4px solid var(--cu);box-shadow:0 0 0 3px rgba(13,28,26,.7)}
+#dlg{position:absolute;left:50%;bottom:76px;transform:translate(-50%,12px);width:min(620px,calc(100vw - 590px));padding:13px 20px 15px;background:rgba(13,28,26,.88);opacity:0;transition:.25s}
+#dlg.on{opacity:1;transform:translate(-50%,0)}#dlg b{color:var(--cu);font-size:19px}#dlg p{font-size:22px;line-height:1.25;font-weight:600}
+#hint{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;padding:7px 16px;background:rgba(99,196,180,.92);color:#0b1917;font-weight:700;font-size:19px;opacity:0;transition:.3s;text-align:center}#hint.on{opacity:1}
+#card{position:absolute;top:27%;left:0;right:0;text-align:center;opacity:0;text-shadow:0 3px 18px #000}#card h2{font:400 clamp(44px,8vw,92px)/1 "Saira Stencil One","Barlow Condensed",sans-serif}#card p{font-size:25px;font-weight:600;color:var(--cu)}
+#card.on{animation:card 3.6s}@keyframes card{0%{opacity:0;transform:scale(1.12)}12%,72%{opacity:1;transform:none}100%{opacity:0}}
+#big{position:absolute;inset:0;background:rgba(9,20,19,.9);display:grid;place-content:center;justify-items:center;gap:10px;z-index:4}#bigc{max-width:94vw;max-height:84vh;border:4px solid var(--cu)}
+#tc{display:none}.touch #tc{display:block}.touch #mini,.touch #big{pointer-events:auto}.touch #mini{width:112px;height:112px;top:14px;right:70px;bottom:auto;border-width:3px}.touch #obj{top:16px;font-size:20px;width:44vw}.touch #hint{top:46px;font-size:15px;max-width:46vw}.touch #dlg{bottom:14px;width:46vw;padding:8px 14px}.touch #dlg p{font-size:16px}.touch .kb{display:none}
+#stick{position:absolute;left:40px;bottom:40px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(243,234,215,.35)}#stick i{position:absolute;inset:32px;border-radius:50%;background:rgba(243,234,215,.4)}
+#tc button{position:absolute;pointer-events:auto;border-radius:50%;width:66px;height:66px;padding:0;text-align:center;font-size:15px}#tThrow{right:22px;bottom:92px;width:92px!important;height:92px!important;background:rgba(229,138,69,.75)!important;font-size:20px!important}#tKick{right:124px;bottom:104px}#tJump{right:30px;bottom:14px}#tRoll{right:104px;bottom:22px}#tBike{right:196px;bottom:66px}#tFoc{right:192px;bottom:142px}#tUse{right:20px;bottom:196px}#tPause{right:10px;top:12px;width:48px!important;height:48px!important}
+@media(max-width:760px){#mini{width:112px;height:112px;top:14px;right:14px;bottom:auto;border-width:3px}#dlg{width:86vw;bottom:24px}#obj{top:136px;font-size:22px}#hint{top:172px;font-size:16px}
+.touch #mini{right:14px;top:14px}.touch #obj{top:136px;width:90vw;font-size:21px}.touch #hint{top:168px;max-width:86vw;font-size:16px}.touch #dlg{top:236px;bottom:auto;width:88vw}#card{top:36%}.touch #stick{left:16px}.touch #tFoc{right:104px;bottom:182px}.touch #tBike{right:20px;bottom:270px}.touch #tPause{right:134px;top:82px}
+#end{grid-template-columns:minmax(0,1fr);gap:18px;align-content:start}#mos{max-width:300px;margin:auto}}
+@media(max-height:560px){h1{font-size:62px}#menu .t{margin:8px 0 4px}.k,.src{margin-top:10px}#menu{align-content:start}}
+@media(prefers-reduced-motion:reduce){#card.on{animation-timing-function:step-end}#obj.pop{animation:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+</head>
+<body>
+<canvas id="c"></canvas><canvas id="hud"></canvas>
+<div class="scr" id="load"><h1>KURYE 27</h1><p id="loadt">Harita açılıyor</p></div>
+<div class="scr" id="menu"><div>
+  <h1>KURYE<i>27</i></h1>
+  <p class="t">Güneyşehir’de uzun bir gece</p>
+  <p class="d">Mahallenin ışıkları kesildi, kazıdan çıkan mozaik beşe bölündü. Elinde bir motor, bir de ustanın bakır sinisi var. Şafağa kadar vaktin var.</p>
+  <div class="b"><button class="go" id="start">Geceye başla</button><button id="cont" hidden>Kaldığın yerden devam et</button><button id="sound">Ses açık</button><button id="qual">Kalite</button></div>
+  <div class="k kb"><b>WASD, fare</b><span>yürü ya da sür, bak</span><b>Sol tık</b><span>siniyi fırlat, basılı tutunca çoklu hedef</span><b>Sağ tık / V</b><span>tekme</span><b>Boşluk, C</b><span>zıpla ya da el freni, yuvarlan</span><b>Shift, Q</b><span>koş ya da turbo, zamanı yavaşlat</span><b>F, R, E, M</b><span>motora bin, motoru çağır, kullan, harita</span></div>
+  <p class="src">Yollar ve bir kısım bina © OpenStreetMap katkıcıları (ODbL). Diğer bloklar uydu ve sokak görüntüsü incelenerek çıkarıldı, kat sayıları tahminidir. Yükseklik: Mapzen Terrain Tiles. Kişiler ve olaylar kurmacadır, hiçbir kurumla ilgisi yoktur.</p>
+</div></div>
+<div id="ui">
+  <div id="obj"></div><div id="hint"></div><div id="card"><h2></h2><p></p></div><div id="dlg"><b></b><p></p></div><canvas id="mini" width="400" height="400"></canvas>
+  <div id="tc"><div id="stick"><i></i></div><button id="tThrow">Sini</button><button id="tKick">Tekme</button><button id="tJump">Zıpla</button><button id="tRoll">Turbo / yuvarlan</button><button id="tBike">Motor</button><button id="tFoc">Yavaşlat</button><button id="tUse">Kullan</button><button id="tPause">Dur</button></div>
+  <div id="big" hidden><canvas id="bigc"></canvas><p id="bigh">M ile kapat</p></div>
+</div>
+<div class="scr" id="pause"><h2>Mola</h2><button class="go" id="resume">Devam et</button><button id="retry">Bölümü baştan al</button><button id="sound2">Ses açık</button><button id="qual2">Kalite</button><label>Fare hassasiyeti<input id="sens" type="range" min=".3" max="2.5" step=".1"></label><button id="quit">Ana menü</button></div>
+<div class="scr" id="end" hidden><canvas id="mos" width="744" height="744"></canvas><div><h2>Şafağın Kızı</h2><p>Mozaik tamam, Güneyşehir ışıl ışıl. Son sipariş teslim edildi.</p><ul id="st"></ul><div class="b"><button class="go" id="roam">Gündüz serbest gez</button><button id="again">Ana menü</button></div></div></div>
+<script type="module" src="js/game.js"></script>
+</body>
+</html>
