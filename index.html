@@ -7,10 +7,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700;800&family=Saira+Stencil+One&display=swap">
 <style>
-:root{color-scheme:dark;--ink:#f3ead7;--cu:#e58a45;--dk:#0d1c1a;--te:#63c4b4}
+:root{--nb:0px;color-scheme:dark;--ink:#f3ead7;--cu:#e58a45;--dk:#0d1c1a;--te:#63c4b4}
 *{box-sizing:border-box;margin:0;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 html,body{height:100%;overflow:hidden;background:var(--dk);color:var(--ink);font:500 18px/1.4 "Barlow Condensed",Arial,sans-serif;touch-action:none}
 canvas#c,canvas#hud{position:fixed;inset:0;width:100%;height:100%;display:block}
+/* barındırıcının sağ alttaki rozeti varsa düğmeler ve harita onun üstüne kayar */
+body:has(#nl-badge-frame){--nb:50px}#menu,#pause,#end{border-bottom:var(--nb) solid transparent}
 [hidden]{display:none!important}
 button{font:700 21px/1 "Barlow Condensed",Arial,sans-serif;color:var(--ink);background:rgba(13,28,26,.72);border:1px solid rgba(243,234,215,.3);padding:15px 22px;min-height:48px;cursor:pointer;text-align:left}
 button:hover{background:rgba(229,138,69,.28)}button:focus-visible{outline:3px solid var(--te);outline-offset:2px}
@@ -38,14 +40,14 @@ body[data-s=end] #end{display:grid}#end{grid-template-columns:minmax(0,440px) mi
 #ui{position:fixed;inset:0;pointer-events:none;z-index:3;display:none}body[data-s=play] #ui{display:block}
 #obj{position:absolute;top:26px;left:50%;transform:translateX(-50%);font-size:27px;font-weight:700;text-shadow:0 2px 8px #000,0 0 2px #000;text-align:center;width:min(90vw,700px)}
 #obj.pop{animation:pop .5s}@keyframes pop{0%{opacity:0;margin-top:-14px}}
-#mini{position:absolute;right:26px;bottom:26px;width:190px;height:190px;border-radius:50%;border:4px solid var(--cu);box-shadow:0 0 0 3px rgba(13,28,26,.7)}
+#mini{position:absolute;right:26px;bottom:calc(26px + var(--nb));width:190px;height:190px;border-radius:50%;border:4px solid var(--cu);box-shadow:0 0 0 3px rgba(13,28,26,.7)}
 #dlg{position:absolute;left:50%;bottom:76px;transform:translate(-50%,12px);width:min(620px,calc(100vw - 590px));padding:13px 20px 15px;background:rgba(13,28,26,.88);opacity:0;transition:.25s}
 #dlg.on{opacity:1;transform:translate(-50%,0)}#dlg b{color:var(--cu);font-size:19px}#dlg p{font-size:22px;line-height:1.25;font-weight:600}
 #hint{position:absolute;top:66px;left:50%;transform:translateX(-50%);width:max-content;max-width:86vw;padding:7px 16px;background:rgba(99,196,180,.92);color:#0b1917;font-weight:700;font-size:19px;opacity:0;transition:.3s;text-align:center}#hint.on{opacity:1}
 #card{position:absolute;top:27%;left:0;right:0;text-align:center;opacity:0;text-shadow:0 3px 18px #000}#card h2{font:400 clamp(44px,8vw,92px)/1 "Saira Stencil One","Barlow Condensed",sans-serif}#card p{font-size:25px;font-weight:600;color:var(--cu)}
 #card.on{animation:card 3.6s}@keyframes card{0%{opacity:0;transform:scale(1.12)}12%,72%{opacity:1;transform:none}100%{opacity:0}}
 #big{position:absolute;inset:0;background:rgba(9,20,19,.9);display:grid;place-content:center;justify-items:center;gap:10px;z-index:4}#bigc{max-width:94vw;max-height:84vh;border:4px solid var(--cu)}
-#tc{display:none}.touch #tc{display:block}.touch #mini,.touch #big{pointer-events:auto}.touch #mini{width:112px;height:112px;top:14px;right:70px;bottom:auto;border-width:3px}.touch #obj{top:16px;font-size:20px;width:44vw}.touch #hint{top:46px;font-size:15px;max-width:46vw}.touch #dlg{bottom:14px;width:46vw;padding:8px 14px}.touch #dlg p{font-size:16px}.touch .kb{display:none}
+#tc{display:none;position:absolute;inset:0 0 var(--nb) 0}.touch #tc{display:block}.touch #mini,.touch #big{pointer-events:auto}.touch #mini{width:112px;height:112px;top:14px;right:70px;bottom:auto;border-width:3px}.touch #obj{top:16px;font-size:20px;width:44vw}.touch #hint{top:46px;font-size:15px;max-width:46vw}.touch #dlg{bottom:14px;width:46vw;padding:8px 14px}.touch #dlg p{font-size:16px}.touch .kb{display:none}
 #stick{position:absolute;left:40px;bottom:40px;width:120px;height:120px;border-radius:50%;border:2px solid rgba(243,234,215,.35)}#stick i{position:absolute;inset:32px;border-radius:50%;background:rgba(243,234,215,.4)}
 #tc button{position:absolute;pointer-events:auto;border-radius:50%;width:66px;height:66px;padding:0;text-align:center;font-size:15px}#tThrow{right:22px;bottom:92px;width:92px!important;height:92px!important;background:rgba(229,138,69,.75)!important;font-size:20px!important}#tKick{right:124px;bottom:104px}#tJump{right:30px;bottom:14px}#tRoll{right:104px;bottom:22px}#tBike{right:196px;bottom:66px}#tFoc{right:192px;bottom:142px}#tUse{right:20px;bottom:196px}#tPause{right:10px;top:12px;width:48px!important;height:48px!important}
 @media(max-width:760px){#mini{width:112px;height:112px;top:14px;right:14px;bottom:auto;border-width:3px}#dlg{width:86vw;bottom:24px}#obj{top:136px;font-size:22px}#hint{top:172px;font-size:16px}
